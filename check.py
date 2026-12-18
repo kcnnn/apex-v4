@@ -1,0 +1,33 @@
+from playwright.sync_api import sync_playwright
+import socket
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
+ page=b.new_page(viewport={'width':1360,'height':900})
+ page.on('pageerror',lambda err:print(err))
+ page.on('console',lambda msg:print(msg.text[:150]))
+ page.goto('http://localhost:3000/')
+ page.set_default_timeout(3500)
+ page.wait_for_selector('#items button')
+ page.screenshot(path='test.png')
+ page.set_viewport_size({'width':390,'height':844})
+ assert page.locator(".title button.dark").bounding_box()["width"]<44
+ page.screenshot(path='mobile.png')
+ page.click('.title .dark')
+ page.locator("dialog").evaluate("m=>m.scrollTop=m.scrollHeight")
+ page.pdf(path='test.pdf')
+ page.keyboard.press('Escape')
+ page.click('nav button')
+ page.click('text=New inspection')
+ for k,v in zip(['address','claim','loss'],['1 Test','C100','Water']):page.fill('[name='+k+']',v)
+ page.click('form button')
+ page.click('#shutter')
+ page.wait_for_function("document.querySelector('video').videoWidth>0")
+ page.click('#shutter')
+ page.click('.talk .round')
+ page.fill('textarea','Add note test stain')
+ page.click('form button')
+ page.wait_for_timeout(400)
+ page.reload()
+ page.wait_for_selector('#items button')
+ assert page.inner_text('#count')=='2'
+ print('OK')

@@ -1,0 +1,7 @@
+node_modules/
+.env*
+scratch/
+test.pdf
+test.png
+mobile.png
+__pycache__/
