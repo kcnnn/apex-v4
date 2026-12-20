@@ -8,7 +8,7 @@ Standalone insurance inspection prototype. Run `node server.mjs` with Node 22+ a
 
 1. The fictional sample includes a generated ceiling image, two crops, prior report, claim notification and insurer instructions. Ask “What did the previous report say?” then “What's missing?” through the keyboard or microphone. History keeps the last 30 exchanges for the active claim.
 2. Start a separate record under Inspections → New inspection. Documents accepts pasted text, searchable PDFs, DOCX body text, CSV, Markdown or TXT. Extraction runs in-browser. Only extracted text is saved. Check the original for omitted formatting, tables, images, headers and scanned pages. PDF references use file page numbers. Other imports use a single section.
-3. Confirm proposed areas. Plan also lets you add areas manually. Select a task to switch rooms and steps. Generic checks include overview and detail photo labels, dimension units and water-related reading units. These heuristics can miss or falsely match evidence. Review every gap and record access limitations. Never enter hazards.
+3. Confirm proposed areas. Plan also lets you add areas manually. Select a task to switch rooms and steps. Generic checks include overview and detail photo labels, material entries and water-related reading units. These heuristics can miss or falsely match evidence. Review every gap and record access limitations. Never enter hazards.
 4. Start the camera from the viewer menu. Brightness and detail hints are local estimates. “Take a photo”, “Add note stain measures 60 cm by 40 cm”, “Switch to bedroom” and “Next step” are built-in commands. Photos use the entire input frame, including any areas cropped from the screen. Keep original photos separately.
 5. In Ledger, link findings to documents and field evidence. Edited or removed evidence, duplicate wording, mixed areas and certain unsupported statuses trigger review flags. These are structural checks only. Verify the actual source before relying on any statement. View report → Print / Save PDF includes findings, source references, gaps and field evidence. No safety, causation, cost or coverage decisions.
 6. Voice settings enables hands-free listening after replies. Say “Stop listening” to end. Browser support varies and speech may go to the browser's speech provider. Text input works independently.
@@ -22,3 +22,9 @@ Data lives in this browser's IndexedDB, without backup or synchronization. Use o
 ## Tests
 
 With the server running, Python Playwright and /usr/bin/chromium installed, run `python check.py` then `python verify.py`. Tests use a synthetic camera, generated sample PDF, minimal DOCX fixture and a mocked AI endpoint. They do not test a physical microphone or paid model responses.
+
+## Material measurements and HOVER
+
+Use Plan → Import HOVER report for a searchable report or pasted text. Room dimensions stay in the original HOVER report. APEX lists its name in the draft and keeps the extracted text for reference. There is no automatic HOVER account sync or floor plan interpretation.
+
+Use Plan → + Material measurement in the affected area or say “Add measurement”. Record one entry per component, including affected length or area, trim face width or height, thickness and profile as applicable. Include units such as 8 ft 6 in, 3 1/2 in, 12 mm or 14 sq ft. Estimated and pending entries remain on the outstanding list. Only structured entries populate the measurement section. Dictated free-form notes stay in evidence.

@@ -27,8 +27,8 @@ const steps = [
     "Take one context shot, then a detail of each distinct mark. Keep clear of loose or sagging material.",
   ],
   [
-    "Record dimensions",
-    "Add a note with the affected length and width, units and measurement method. Mark estimates clearly. Leave inaccessible dimensions unverified.",
+    "Measure materials",
+    "Use HOVER for room dimensions. For damaged door casing or baseboard, record the affected length, face width or height, thickness and profile. For other materials, record the damaged extent. Only measure where safe.",
     "Record each surface separately. Only use a scale if safe. Never infer dimensions from an unscaled image.",
   ],
   [
@@ -238,7 +238,9 @@ function render() {
   el("step").textContent = "Step " + (c.step + 1) + " of " + steps.length;
   el("heading").textContent = steps[c.step][0];
   el("suggestions").innerHTML =
-    button("What’s missing?", "handle('What is missing?')") +
+    (c.step === 3
+      ? button("Add measurement", "materialForm()")
+      : button("What’s missing?", "handle('What is missing?')")) +
     button(c.step === 5 ? "View report" : "Next step →", "go(1)");
   el("speaker").innerHTML = icon(voice ? "volume-2" : "volume-x");
   el("mode").textContent = ai
@@ -312,6 +314,7 @@ function photo(a) {
   return a.photo ? '<img alt="Evidence" src="' + a.photo + '">' : "";
 }
 function inspect(i) {
+  if (c.items[i].material) return materialForm(i);
   const a = c.items[i];
   form(
     "Evidence " + (i + 1),
@@ -617,7 +620,7 @@ function toggleAudio() {
 function help() {
   popup(
     "Guide settings",
-    "<p>Tap the microphone for one question at a time. Your browser may send audio to its speech provider. Use the keyboard for text. The speaker toggles spoken replies.</p><p>Try “Take a photo”, “Next step”, “Previous step”, “Add note staining near window”, “How should I measure?” or “View report”.</p><p>The built-in guide uses checklist rules and cannot see your camera. Demo photos are AI-generated.</p>" +
+    "<p>Tap the microphone for one question at a time. Your browser may send audio to its speech provider. Use the keyboard for text. The speaker toggles spoken replies.</p><p>Try “Take a photo”, “Next step”, “Previous step”, “Add note staining near window”, “Add measurement” or “View report”.</p><p>The built-in guide uses checklist rules and cannot see your camera. Demo photos are AI-generated.</p>" +
       (enabled
         ? "<p>AI guidance sends your question, current frame, room, loss type, step, recent conversation, evidence excerpts, findings and plan gaps to OpenAI for each non-command question. Use test data only. Verify all suggestions.</p>" +
           button(
@@ -709,6 +712,16 @@ async function routeQuestion(raw) {
     /unsafe|danger|electric|hazard|sagging|collapse|safe\b|gas smell/i.test(q)
   )
     return reply(steps[0][1]);
+  if (/^(?:add|record|new) (?:a )?(?:material |detail )?measurement$/i.test(q))
+    return materialForm();
+  if (
+    /hover|room (?:size|dimensions?|measurements?)|measure (?:the |this )?room/i.test(
+      q,
+    )
+  )
+    return reply(hoverSource());
+  if (/baseboard|door casing|trim measurements?/i.test(q) && !ai)
+    return reply(steps[3][1]);
   if (contextual(q)) return;
   if (ai) {
     if (source === "empty")
