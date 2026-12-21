@@ -764,3 +764,39 @@ h4 {
     display: none;
   }
 }
+#review fieldset {
+  min-width: 0;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#review label {
+  margin-top: 8px;
+}
+.measureGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+}
+.measureGrid label {
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+}
+#reviewMsg {
+  color: #914016;
+}
+#pageImage {
+  max-height: 45vh;
+  overflow: auto;
+}
+#pageImage img {
+  cursor: zoom-in;
+}
+#pageImage img:active {
+  width: 180%;
+  max-width: none;
+}

@@ -1,0 +1,156 @@
+{
+  "summary": {
+    "floor_area": 246.55,
+    "ceiling_edges": 89,
+    "floor_edges": 89.08333333333333,
+    "max_ceiling_height": 16.5,
+    "min_ceiling_height": 16.5,
+    "walls_area": 582.86,
+    "combined_walls_doors_windows_openings_area": 734.64,
+    "windows_area": 46.6,
+    "doors_area": 87.54,
+    "doors_perimeter": 93,
+    "windows_perimeter": 47.5,
+    "cabinet_floor_coverage": 0,
+    "cabinet_wall_coverage": 0
+  },
+  "doors": [
+    {
+      "name": "D-1",
+      "area": 15.52,
+      "perimeter_feet": 18
+    },
+    {
+      "name": "D-2",
+      "area": 16.08,
+      "perimeter_feet": 18.166666666666668
+    },
+    {
+      "name": "D-3",
+      "area": 17.77,
+      "perimeter_feet": 18.666666666666668
+    },
+    {
+      "name": "D-4",
+      "area": 20.4,
+      "perimeter_feet": 19.5
+    }
+  ],
+  "windows": [
+    {
+      "name": "W-1",
+      "area": 13.93,
+      "perimeter_feet": 15.083333333333334
+    },
+    {
+      "name": "W-2",
+      "area": 13.33,
+      "perimeter_feet": 14.833333333333334
+    },
+    {
+      "name": "W-3",
+      "area": 19.34,
+      "perimeter_feet": 17.583333333333332
+    }
+  ],
+  "openings": [
+    {
+      "name": "O-1",
+      "area": 17.64,
+      "perimeter_feet": 18.666666666666668
+    }
+  ],
+  "rooms": [
+    {
+      "name": "Bedroom",
+      "floor_area": 99.54,
+      "ceiling_edges": 40.333333333333336,
+      "floor_edges": 40.333333333333336,
+      "max_ceiling_height": 8.25,
+      "min_ceiling_height": 8.25,
+      "combined_walls_doors_windows_openings_area": 332.8,
+      "doors": {
+        "names": [
+          "D-3",
+          "D-2",
+          "D-1"
+        ],
+        "area": 49.37,
+        "perimeter": 54.833333333333336
+      },
+      "windows": {
+        "names": [
+          "W-1"
+        ],
+        "area": 13.93,
+        "perimeter": 15.083333333333334
+      },
+      "walls": [
+        {
+          "name": "WL-1",
+          "area": 81.55
+        },
+        {
+          "name": "WL-2",
+          "area": 53.15
+        },
+        {
+          "name": "WL-3",
+          "area": 63.88
+        },
+        {
+          "name": "WL-4",
+          "area": 70.92
+        }
+      ]
+    },
+    {
+      "name": "Living Room",
+      "floor_area": 147.01,
+      "ceiling_edges": 48.666666666666664,
+      "floor_edges": 48.75,
+      "max_ceiling_height": 8.25,
+      "min_ceiling_height": 8.25,
+      "combined_walls_doors_windows_openings_area": 401.84,
+      "doors": {
+        "names": [
+          "D-3",
+          "D-4"
+        ],
+        "area": 38.17,
+        "perimeter": 38.166666666666664
+      },
+      "windows": {
+        "names": [
+          "W-2",
+          "W-3"
+        ],
+        "area": 32.67,
+        "perimeter": 32.416666666666664
+      },
+      "openings": {
+        "names": [
+          "O-1"
+        ]
+      },
+      "walls": [
+        {
+          "name": "WL-5",
+          "area": 73.07
+        },
+        {
+          "name": "WL-6",
+          "area": 92.44
+        },
+        {
+          "name": "WL-7",
+          "area": 77.51
+        },
+        {
+          "name": "WL-8",
+          "area": 70.34
+        }
+      ]
+    }
+  ]
+}

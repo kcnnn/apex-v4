@@ -715,11 +715,11 @@ async function routeQuestion(raw) {
   if (/^(?:add|record|new) (?:a )?(?:material |detail )?measurement$/i.test(q))
     return materialForm();
   if (
-    /hover|room (?:size|dimensions?|measurements?)|measure (?:the |this )?room/i.test(
+    /hover|floor area|ceiling height|square footage|room (?:size|dimensions?|measurements?)|measure (?:the |this )?room/i.test(
       q,
     )
   )
-    return reply(hoverSource());
+    return reply(hoverAnswer(q));
   if (/baseboard|door casing|trim measurements?/i.test(q) && !ai)
     return reply(steps[3][1]);
   if (contextual(q)) return;

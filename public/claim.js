@@ -172,7 +172,7 @@ function searchDocs(q) {
       ) || "<p>No matching text</p>"
     : "";
 }
-async function extract(file) {
+async function extract(file, preserveLines = false) {
   if (file.size > 15000000) throw Error("Use a file under 15 MB.");
   if (/\.pdf$/i.test(file.name)) {
     const lib = await import("/pdf.js");
@@ -188,7 +188,7 @@ async function extract(file) {
         const p = await doc.getPage(i);
         pages.push(
           (await p.getTextContent()).items
-            .map((v) => v.str)
+            .map((v) => v.str + (preserveLines && v.hasEOL ? "\n" : ""))
             .join(" ")
             .trim(),
         );
@@ -225,9 +225,12 @@ function importDoc(defaultType) {
     "Import document",
     "<form>" +
       select("Source type", "type", types, defaultType) +
-      '<label>Text PDF, DOCX, TXT, CSV or Markdown<input type="file" accept=".pdf,.docx,.txt,.md,.csv" id="docfile"></label>' +
+      '<label>PDF, HOVER JSON, DOCX, TXT, CSV or Markdown<input type="file" accept=".pdf,.json,.docx,.txt,.md,.csv" id="docfile"></label>' +
       field("Source name", "name", "Claim document") +
-      '<label>Or paste text<textarea name="text"></textarea></label><p id="progress">Scans require text recognition before import. Files are limited to 15 MB.</p><button class="green">Read document</button></form>',
+      '<label>Or paste text<textarea name="text"></textarea></label><p id="progress">HOVER PDFs are retained locally. Image-only plans require manual review. Files are limited to 15 MB.</p><button class="green">Read document</button></form>' +
+      (defaultType === "HOVER report" && c.sample
+        ? button("Try official HOVER sample", "sampleHover()")
+        : ""),
   );
   const f = modal.querySelector("form");
   el("docfile").onchange = (e) =>
@@ -241,9 +244,23 @@ function importDoc(defaultType) {
     f.querySelector("button").disabled = true;
     msg.textContent = "Reading…";
     try {
-      const pages = file ? await extract(file) : [d.text.trim()];
+      const isJSON =
+        /\.json$/i.test(file?.name) ||
+        (!file && d.type === "HOVER report" && d.text.trim().startsWith("{"));
+      if (isJSON) d.type = "HOVER report";
+      const hover = d.type === "HOVER report",
+        pdf = /\.pdf$/i.test(file?.name);
+      if (isJSON && (file?.size ?? d.text.length) > 1000000)
+        throw Error("Use a summarized HOVER JSON export under 1 MB.");
+      const raw = isJSON ? (file ? await file.text() : d.text.trim()) : null;
+      const parsed = isJSON ? hoverJSON(raw) : null;
+      const pages = parsed
+        ? JSON.parse(raw).rooms.map((r) => JSON.stringify(r, null, 2))
+        : file
+          ? await extract(file, hover)
+          : [d.text.trim()];
       if (!modal.open || !f.isConnected) return;
-      if (!pages.some((x) => x.trim()))
+      if (!(hover && pdf) && !pages.some((x) => x.trim()))
         throw Error(
           "No readable text. Paste a transcript or use a searchable file.",
         );
@@ -252,7 +269,8 @@ function importDoc(defaultType) {
       if (
         c.docs.some(
           (a) =>
-            norm(a.name) === norm(d.name) || a.pages.join() === pages.join(),
+            norm(a.name) === norm(d.name) ||
+            (pages.join().trim() && a.pages.join() === pages.join()),
         )
       )
         throw Error("Duplicate name or content. Check existing documents.");
@@ -261,13 +279,23 @@ function importDoc(defaultType) {
         name: d.name,
         type: d.type,
         pages,
-        pdf: /\.pdf$/i.test(file?.name),
+        pdf,
+        hover: hover
+          ? {
+              file: pdf ? file : null,
+              candidates: parsed || hoverCandidates(pages),
+            }
+          : null,
       });
       save();
       toolbar();
-      viewDoc(c.docs.length - 1);
+      if (hover) reviewHover(c.docs.length - 1);
+      else viewDoc(c.docs.length - 1);
     } catch (err) {
-      msg.textContent = err.message;
+      msg.textContent =
+        err instanceof SyntaxError
+          ? "Invalid JSON. Choose a HOVER interior measurements export."
+          : err.message;
       f.querySelector("button").disabled = false;
     }
   };
@@ -288,7 +316,14 @@ function viewDoc(i) {
     "<p>" +
       esc(d.type) +
       " · Extracted text</p>" +
-      (rooms.length
+      (d.hover
+        ? button(
+            "Review rooms and floor plans",
+            "reviewHover(" + i + ")",
+            "green",
+          )
+        : "") +
+      (!d.hover && rooms.length
         ? '<strong>Possible inspection areas</strong><form id="areas">' +
           join(
             rooms.map(
@@ -331,7 +366,11 @@ function viewDoc(i) {
     };
 }
 function removeDoc(i) {
-  if (confirm("Delete extracted text? Linked findings will be flagged.")) {
+  if (
+    confirm(
+      "Remove the document, imported measurements and floor plan pages? Inspection areas and field evidence will be kept. Linked findings will be flagged.",
+    )
+  ) {
     c.docs.splice(i, 1);
     save();
     toolbar();
@@ -401,6 +440,11 @@ function plan() {
       "<p>" +
       esc(hoverSource()) +
       "</p>" +
+      join(
+        c.docs.map((d, i) =>
+          d.hover ? button("Review · " + d.name, "reviewHover(" + i + ")") : "",
+        ),
+      ) +
       button("Import HOVER report", "importDoc('HOVER report')") +
       join(
         c.docs
@@ -420,6 +464,7 @@ function plan() {
             "<article><h2>" +
             esc(r) +
             "</h2>" +
+            (roomFacts(r) ? "<p>" + esc(roomFacts(r)) + "</p>" : "") +
             join(
               tasks(r).map((t) =>
                 button(
@@ -614,7 +659,9 @@ function reportSection() {
   return (
     "<h2>Room dimensions</h2><p>" +
     esc(hoverSource()) +
-    "</p><h2>Material measurements</h2>" +
+    "</p>" +
+    hoverReport() +
+    "<h2>Material measurements</h2>" +
     (join(
       c.items.map((a, i) =>
         a.material
@@ -755,6 +802,7 @@ function contextual(q) {
 function contextFor(q) {
   const data = {
     damage: c.loss,
+    hoverRoom: roomFacts(c.room).slice(0, 450),
     room: c.room,
     step: steps[c.step][0],
     missing: summary().slice(0, 350),
